@@ -95,12 +95,21 @@ button.addEventListener("click", () => {
     });
     result.appendChild(shareButton);
 
-  }, error => {
+    }, error => {
+    const errors = {
+      1: "Permission denied. Check Safari website settings.",
+      2: "Your location is temporarily unavailable.",
+      3: "Location request timed out. Try again."
+    };
+
     result.textContent =
-      "Location unavailable or permission denied.";
+      (errors[error.code] || "Unknown location error.") +
+      " Error code: " + error.code +
+      ". Details: " + error.message;
   }, {
-    enableHighAccuracy: true,
-    timeout: 15000
+    enableHighAccuracy: false,
+    timeout: 30000,
+    maximumAge: 0
   });
 });
 </script>
