@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticker Location Demo</title>
+<style>
+body {
+  font-family: -apple-system, sans-serif;
+  background: #101827;
+  color: white;
+  text-align: center;
+  padding: 35px 20px;
+}
+main {
+  max-width: 420px;
+  margin: auto;
+  background: #1e293b;
+  padding: 25px;
+  border-radius: 20px;
+}
+button {
+  background: #22c55e;
+  color: #052e16;
+  border: 0;
+  padding: 15px 20px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: bold;
+  width: 100%;
+}
+#result { margin-top: 20px; overflow-wrap: anywhere; }
+small { color: #cbd5e1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>📍 Share Your Location</h1>
+  <p>This page can request your current location.
+  Nothing is shared until you choose to share it.</p>
+  <button id="share">Share my location</button>
+  <div id="result" aria-live="polite"></div>
+  <p><small>You can decline the location permission at any time.</small></p>
+</main>
+
+<script>
+const button = document.getElementById("share");
+const result = document.getElementById("result");
+
+button.addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    result.textContent = "Location is not supported.";
+    return;
+  }
+
+  result.textContent = "Requesting location permission...";
+
+  navigator.geolocation.getCurrentPosition(async position => {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    const map = `https://maps.google.com/?q=${lat},${lon}`;
+
+    result.innerHTML = "";
+    const message = document.createElement("p");
+    message.textContent = "Location obtained. Choose Share to send it.";
+    result.appendChild(message);
+
+    const link = document.createElement("a");
+    link.href = map;
+    link.textContent = "View my location on the map";
+    link.style.color = "#86efac";
+    result.appendChild(link);
+
+    const shareButton = document.createElement("button");
+    shareButton.textContent = "Send location";
+    shareButton.style.marginTop = "18px";
+    shareButton.addEventListener("click", async () => {
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: "My location",
+            text: "I chose to share my location:",
+            url: map
+          });
+        } else {
+          await navigator.clipboard.writeText(map);
+          result.append(" Map link copied.");
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          result.append(" Sharing was not completed.");
+        }
+      }
+    });
+    result.appendChild(shareButton);
+
+  }, error => {
+    result.textContent =
+      "Location unavailable or permission denied.";
+  }, {
+    enableHighAccuracy: true,
+    timeout: 15000
+  });
+});
+</script>
+</body>
+</html>
